@@ -1,0 +1,18 @@
+/* Airbook-only presentation; common portfolio styles remain unchanged. */
+.airbook-project .airbook-facts{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:32px 0 0}
+.airbook-project dt,.airbook-project small,.airbook-process>li>span{font-size:12px;letter-spacing:.04em;opacity:.6}
+.airbook-project dd{margin:8px 0 0;font-size:16px;line-height:1.6}
+.airbook-project .airbook-question{margin:0 0 32px;font-size:clamp(26px,3.4vw,48px);line-height:1.2;letter-spacing:-.035em}
+.airbook-shift{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;background:#edf5fc;padding:clamp(20px,3vw,40px);border-radius:var(--image-radius)}
+.airbook-shift p{margin-top:12px!important}.airbook-shift>span{font-size:28px}
+.airbook-process{list-style:none;padding:0;margin:32px 0 0}.airbook-process li{border-top:1px solid #ddd;padding:24px 0}.airbook-process h5{margin:12px 0!important}
+.airbook-project .airbook-note{font-size:14px!important;line-height:1.6!important;margin:20px 0!important;opacity:.7}
+.airbook-interactions{display:grid;gap:28px}.airbook-interactions>div{border-bottom:1px solid #ddd;padding-bottom:28px}.airbook-interactions>div>span{font-size:13px;opacity:.5}
+.airbook-sequence{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:28px;margin:32px 0 0;background:#edf5fc;border-radius:var(--image-radius)}
+.airbook-sequence strong,.airbook-sequence span{display:block;line-height:1.5;font-size:14px}.airbook-sequence span{margin-top:8px;opacity:.65}
+.airbook-prototype{position:relative;width:100%;height:clamp(420px,48vw,640px);margin:28px 0;overflow:hidden;border-radius:var(--image-radius);background:#edf5fc}
+.airbook-prototype>img{width:100%;height:100%;object-fit:cover}.airbook-load{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);border:1px solid #111;background:white;padding:15px 22px;border-radius:30px;font:inherit;font-size:15px;cursor:pointer}
+.airbook-prototype iframe{border:0;width:100%;height:100%;display:block}
+.airbook-framework{display:grid;grid-template-columns:1fr 1fr;gap:28px}.airbook-framework>div{border-top:1px solid #ddd;padding-top:20px}.airbook-project .airbook-framework h5{font-size:20px}
+.airbook-research-note{margin-top:30px}.airbook-research-note summary{cursor:pointer;padding:16px 0}.airbook-outcomes{list-style:none;margin:0 0 24px;padding:0}.airbook-outcomes li{padding:0 0 28px}.airbook-outcomes strong{display:block;font-size:20px;margin-bottom:12px}
+@media(max-width:600px){.airbook-project .airbook-facts,.airbook-framework{grid-template-columns:1fr}.airbook-shift{gap:12px;padding:20px}.airbook-shift p{font-size:14px!important}.airbook-sequence{grid-template-columns:1fr 1fr;padding:20px}.airbook-prototype{height:480px}}
