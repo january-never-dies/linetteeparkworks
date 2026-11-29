@@ -43,7 +43,20 @@ html, body, .site-header, body.is-open .site-header, .direct-home,
   background: transparent;
   cursor: pointer;
 }
-.menu-toggle span { display: block; width: 23px; height: 2px; }
+/* Keep each stroke full-length as the hamburger spins into an asterisk. */
+.menu-toggle span {
+  display: block;
+  width: 23px;
+  height: 2px;
+  flex-shrink: 0;
+  transform-origin: center;
+  transition: transform 360ms cubic-bezier(.22, .8, .25, 1.12);
+}
+.menu-toggle span:nth-child(2) { transition-delay: 20ms; }
+.menu-toggle span:nth-child(3) { transition-delay: 40ms; }
+.site-header.menu-open .menu-toggle span:nth-child(1) { transform: translateY(7px) rotate(210deg); }
+.site-header.menu-open .menu-toggle span:nth-child(2) { transform: rotate(270deg); }
+.site-header.menu-open .menu-toggle span:nth-child(3) { transform: translateY(-7px) rotate(330deg); }
 .site-header .nav {
   display: flex;
   visibility: hidden;
@@ -70,6 +83,7 @@ html, body, .site-header, body.is-open .site-header, .direct-home,
 }
 @media (prefers-reduced-motion: reduce) {
   .site-header .nav { transition: none; transform: none; }
+  .menu-toggle span { transition: none; }
 }
 .site-header .nav button { min-height: 44px; }
 
