@@ -751,18 +751,97 @@ body.is-open .site-header.scrolled-away { opacity:1;transform:none;pointer-event
 .ilm-reference-ui {max-width:760px;margin:36px auto 0}
 .ilm-stages {display:grid;gap:36px}
 @media(max-width:600px){.ilm-reference-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ilmipilsal-project .story-step ul{font-size:15px}}
+
+/* Editorial landing: projects as the visual introduction, AI process as a separate section. */
+.site-header { padding-block:18px; }
+.site-header .brand { font-size:20px; font-weight:800; letter-spacing:-.055em; }
+.site-header .nav { width:150px; }
+.direct-home { padding-bottom:80px; }
+.landing-intro { padding:48px 0 42px; display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); align-items:end; gap:32px 58px; }
+.landing-intro h1 { margin:0; max-width:11ch; font-size:clamp(58px,7.2vw,112px); font-weight:900; letter-spacing:-.07em; line-height:.91; }
+.landing-intro h1 em { font-style:normal; color:#f45100 !important; }
+.landing-intro .intro-copy { display:grid; gap:13px; padding-bottom:3px; }
+.landing-intro .intro-copy p { max-width:36ch; margin:0; font-size:clamp(18px,1.55vw,24px); line-height:1.42; letter-spacing:-.025em; }
+.landing-intro .intro-copy .intro-interests { font-size:14px; line-height:1.5; color:#666 !important; }
+.intro-ai-link { display:inline-flex; width:fit-content; align-items:center; gap:8px; text-decoration:none; font-size:14px; font-weight:650; padding:5px 0; border-bottom:1px solid currentColor; }
+.intro-ai-link:hover, .intro-ai-link:focus-visible { color:#f45100 !important; }
+.landing-works.detail-section>h2 { margin:0 0 18px; font-weight:700; font-size:18px; letter-spacing:-.025em; }
+.landing-works .reference-overview { column-gap:22px; row-gap:48px; }
+.landing-works .reference-thumbnail .thumbnail-visual { aspect-ratio:3/2; border-radius:14px; order:0; }
+.landing-works .reference-thumbnail .thumbnail-date { order:1; margin:12px 0 0; font-size:12px; color:#777 !important; min-height:0; }
+.landing-works .reference-thumbnail .thumbnail-title { order:2; font-size:clamp(23px,2.25vw,32px); font-weight:700; margin:5px 0 6px; letter-spacing:-.045em; }
+.landing-works .reference-thumbnail .thumbnail-description { order:3; font-size:15px; line-height:1.5; color:#555 !important; }
+.landing-works .reference-thumbnail .thumbnail-tags { order:4; margin-top:10px; }
+.landing-works .reference-thumbnail .thumbnail-tag { font-size:12px; padding:5px 10px; }
+.landing-works .reference-thumbnail:hover .thumbnail-title { color:#f45100 !important; }
+.landing-ai { margin-top:100px; padding:36px 0 0; border-top:1px solid #d9d9d9; scroll-margin-top:28px; }
+.ai-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px 48px; align-items:start; margin-bottom:36px; }
+.ai-heading h2 { font-size:clamp(35px,4.5vw,64px); font-weight:800; letter-spacing:-.055em; line-height:1.08; margin:0; }
+.ai-heading p { font-size:clamp(17px,1.5vw,21px); line-height:1.5; max-width:52ch; margin:0; color:#444 !important; }
+.ai-workflow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.ai-step { padding:22px 0 0; border-top:2px solid #222; }
+.ai-step h3 { font-size:24px; font-weight:750; letter-spacing:-.04em; margin:0 0 10px; }
+.ai-step p { font-size:16px; line-height:1.6; margin:0; max-width:42ch; color:#555 !important; }
+.ai-step .ai-example { display:block; color:#171717 !important; font-size:14px; font-weight:650; margin-top:16px; padding-top:12px; border-top:1px solid #e5e5e5; }
+.ai-principle { margin-top:34px; background:#f5f5f3; border-radius:14px; padding:24px; display:grid; grid-template-columns:minmax(140px,.5fr) minmax(0,1.5fr); gap:12px 28px; align-items:start; }
+.ai-principle strong { font-size:18px; letter-spacing:-.03em; }
+.ai-principle p { margin:0; font-size:16px; line-height:1.6; color:#555 !important; }
+@media(max-width:1000px){
+ .landing-intro { grid-template-columns:1fr; gap:20px; padding:25px 0 32px; }
+ .landing-intro h1 { max-width:none; font-size:clamp(48px,7.8vw,82px); }
+ .landing-intro .intro-copy p { max-width:56ch; }
+ .ai-heading { grid-template-columns:1fr; gap:12px; }
+}
+@media(max-width:600px){
+ .site-header { padding-block:13px; }
+ .site-header .brand { font-size:18px; }
+ .landing-intro { padding:24px 0 30px; gap:18px; }
+ .landing-intro h1 { max-width:11ch; font-size:clamp(44px,12vw,64px); }
+ .landing-intro .intro-copy p { font-size:18px; }
+ .landing-intro .intro-interests { font-size:13px !important; }
+ .landing-works .reference-overview { row-gap:36px; }
+ .landing-works .reference-thumbnail .thumbnail-title { font-size:26px; }
+ .landing-ai { margin-top:64px; padding-top:24px; }
+ .ai-heading { margin-bottom:24px; }
+ .ai-workflow { grid-template-columns:1fr; gap:24px; }
+ .ai-step { padding-top:16px; }
+ .ai-principle { grid-template-columns:1fr; padding:20px; }
+}
 </style><link rel="stylesheet" href="assets/airbook/airbook.css">
 </head>
 <body>
   <header class="site-header">
+    <a class="brand" href="#home">Linettee Park</a>
     <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
     <nav class="nav" id="primary-nav" aria-label="Primary navigation">
       <button type="button" data-view="about">About</button>
       <button type="button" data-view="works">Works</button>
+      <button type="button" data-view="ai">AI workflow</button>
       
     </nav>
   </header>
-  <main id="home" class="direct-home"><section class="landing-intro"><h1>Linettee Park</h1><p>I'm a product designer who turns curious observations into products and experiences people want to engage with.<br>My work moves across design, technology, and culture, taking ideas from early concepts to things people can actually use.</p><p>My taste sits somewhere between pop culture and minimalism. I love nostalgic games, quirky little objects, and familiar things made unexpectedly strange. Serious about silly things.</p></section><section class="detail-section works landing-works" aria-labelledby="landing-works-title"><h2 id="landing-works-title">Selected Works</h2><div id="landing-projects"></div></section></main>
+  <main id="home" class="direct-home">
+    <section class="landing-intro" aria-labelledby="home-title">
+      <h1 id="home-title">Serious about <em>silly things.</em></h1>
+      <div class="intro-copy">
+        <p>I design playful products, interfaces, and interactive worlds that make the familiar feel unfamiliar.</p>
+        <p class="intro-interests">Pop culture, nostalgic games, everyday objects, and emerging technology.</p>
+        <a class="intro-ai-link" href="#ai-workflow">How I use AI <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    <section class="detail-section works landing-works" aria-labelledby="landing-works-title">
+      <h2 id="landing-works-title">Selected Works</h2><div id="landing-projects"></div>
+    </section>
+    <section class="landing-ai" id="ai-workflow" aria-labelledby="ai-title">
+      <div class="ai-heading"><h2 id="ai-title">How I use AI.</h2><p>I use AI as a creative and technical collaborator to explore ideas, make them tangible, and iterate on the experience. My role is to decide what to make, why it matters, and how it should feel.</p></div>
+      <div class="ai-workflow">
+        <article class="ai-step"><h3>Explore ideas</h3><p>I use ChatGPT to question assumptions, compare concepts, explore interaction scenarios, and develop a clearer creative direction.</p><span class="ai-example">From initial questions to design concepts</span></article>
+        <article class="ai-step"><h3>Build &amp; prototype</h3><p>I turn design decisions into specifications and use Codex for AI-assisted implementation. This helps me test interactions and build functional web experiences even when the technical approach is new to me.</p><span class="ai-example">21st Century Girl · ILMIPILSAL</span></article>
+        <article class="ai-step"><h3>Direct &amp; refine</h3><p>I use generative tools to explore visual alternatives, then select, edit, and refine outputs against my own design intentions. I test the actual experience and adjust what does not work.</p><span class="ai-example">World Cone · 21st Century Girl</span></article>
+      </div>
+      <div class="ai-principle"><strong>Design decisions stay with me.</strong><p>I take responsibility for the concept, creative direction, interaction choices, and review of the final work. I describe AI-assisted development as such, rather than presenting generated implementation as code written entirely by me.</p></div>
+    </section>
+  </main>
   <div class="expanded-panel" role="region" aria-label="Portfolio section" aria-hidden="true">
     <button class="close" type="button" aria-label="Close"></button>
     <div class="expanded-content"></div>
@@ -837,6 +916,7 @@ document.addEventListener('click',event=>{
  const nav=event.target.closest('[data-view]');if(!nav)return;
  setMenu(false);
  if(nav.dataset.view==='works'){closePanel();document.querySelector('.landing-works').scrollIntoView({behavior:'instant'});}
+ if(nav.dataset.view==='ai'){closePanel();document.querySelector('#ai-workflow').scrollIntoView({behavior:'instant'});}
  if(nav.dataset.view==='about'){lastTrigger=nav;content.replaceChildren(document.querySelector('#about-detail').content.cloneNode(true));showPanel();}
 });
 panel.querySelector('.close').addEventListener('click',closePanel);
