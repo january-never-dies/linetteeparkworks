@@ -116,23 +116,18 @@ html, body, .site-header, body.is-open .site-header, .direct-home,
   }
 }
 
+/* Match the visual density of Leon Sans without changing Latin weights. */
 @font-face {
   font-family: "Gmarket Sans";
-  font-weight: 300;
+  font-weight: 100 500;
   font-display: swap;
   src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff") format("woff");
 }
 @font-face {
   font-family: "Gmarket Sans";
-  font-weight: 500;
+  font-weight: 501 900;
   font-display: swap;
   src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff") format("woff");
-}
-@font-face {
-  font-family: "Gmarket Sans";
-  font-weight: 700;
-  font-display: swap;
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff");
 }
 .language-switch { display:flex; align-items:center; margin-left:auto; font-size:14px; }
 .language-switch span { opacity:.45; }
@@ -145,7 +140,5 @@ html:lang(ko) body, html:lang(ko) body * {
   font-family:"Leon Sans", "Gmarket Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
   word-break:keep-all; overflow-wrap:anywhere;
 }
-html:lang(ko) body :is(h1,h2) { font-weight:700 !important; }
-html:lang(ko) body :is(h3,h4,summary) { font-weight:500 !important; }
 html:lang(ko) body :is(p,li,.thumbnail-description) { font-weight:400 !important; line-height:1.7 !important; }
 html:lang(ko) body figcaption { font-weight:300 !important; line-height:1.6; }
