@@ -115,3 +115,43 @@ html, body, .site-header, body.is-open .site-header, .direct-home,
     cursor: url("assets/cursors/hand.svg") 9 3, pointer !important;
   }
 }
+
+@font-face {
+  font-family: Freesentation;
+  font-weight: 300;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2404@ed78326931c7e0c3b8aa1edecdf61b633b431770/Freesentation-3Light.woff2") format("woff2");
+}
+@font-face {
+  font-family: Freesentation;
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2404@ed78326931c7e0c3b8aa1edecdf61b633b431770/Freesentation-4Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: Freesentation;
+  font-weight: 500;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2404@ed78326931c7e0c3b8aa1edecdf61b633b431770/Freesentation-5Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: Freesentation;
+  font-weight: 600;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2404@ed78326931c7e0c3b8aa1edecdf61b633b431770/Freesentation-6SemiBold.woff2") format("woff2");
+}
+.language-switch { display:flex; align-items:center; margin-left:auto; font-size:14px; }
+.language-switch span { opacity:.45; }
+.language-switch button { background:none; border:0; padding:0 8px; height:44px; font-size:14px; cursor:pointer; opacity:.55; }
+.language-switch button[aria-pressed=true] { opacity:1; font-weight:600; }
+.language-switch button:hover { opacity:1; }
+.site-header:has(.language-switch) { gap:10px; }
+.site-header .language-switch + .menu-toggle { margin-inline-start:0; }
+html:lang(ko) body, html:lang(ko) body * {
+  font-family:Freesentation, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+html:lang(ko) body :is(h1,h2,.thumbnail-title) { font-weight:600 !important; }
+html:lang(ko) body :is(h3,h4,summary) { font-weight:500 !important; }
+html:lang(ko) body :is(p,li,.thumbnail-description) { font-weight:400 !important; line-height:1.7 !important; }
+html:lang(ko) body figcaption { font-weight:300 !important; line-height:1.6; }
