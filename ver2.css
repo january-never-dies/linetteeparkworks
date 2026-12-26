@@ -117,28 +117,22 @@ html, body, .site-header, body.is-open .site-header, .direct-home,
 }
 
 @font-face {
-  font-family: Freesentation;
+  font-family: "Gmarket Sans";
   font-weight: 300;
   font-display: swap;
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2404@ed78326931c7e0c3b8aa1edecdf61b633b431770/Freesentation-3Light.woff2") format("woff2");
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff") format("woff");
 }
 @font-face {
-  font-family: Freesentation;
-  font-weight: 400;
-  font-display: swap;
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2404@ed78326931c7e0c3b8aa1edecdf61b633b431770/Freesentation-4Regular.woff2") format("woff2");
-}
-@font-face {
-  font-family: Freesentation;
+  font-family: "Gmarket Sans";
   font-weight: 500;
   font-display: swap;
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2404@ed78326931c7e0c3b8aa1edecdf61b633b431770/Freesentation-5Medium.woff2") format("woff2");
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff") format("woff");
 }
 @font-face {
-  font-family: Freesentation;
-  font-weight: 600;
+  font-family: "Gmarket Sans";
+  font-weight: 700;
   font-display: swap;
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2404@ed78326931c7e0c3b8aa1edecdf61b633b431770/Freesentation-6SemiBold.woff2") format("woff2");
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff");
 }
 .language-switch { display:flex; align-items:center; margin-left:auto; font-size:14px; }
 .language-switch span { opacity:.45; }
@@ -148,10 +142,10 @@ html, body, .site-header, body.is-open .site-header, .direct-home,
 .site-header:has(.language-switch) { gap:10px; }
 .site-header .language-switch + .menu-toggle { margin-inline-start:0; }
 html:lang(ko) body, html:lang(ko) body * {
-  font-family:Freesentation, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+  font-family:"Leon Sans", "Gmarket Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
   word-break:keep-all; overflow-wrap:anywhere;
 }
-html:lang(ko) body :is(h1,h2,.thumbnail-title) { font-weight:600 !important; }
+html:lang(ko) body :is(h1,h2) { font-weight:700 !important; }
 html:lang(ko) body :is(h3,h4,summary) { font-weight:500 !important; }
 html:lang(ko) body :is(p,li,.thumbnail-description) { font-weight:400 !important; line-height:1.7 !important; }
 html:lang(ko) body figcaption { font-weight:300 !important; line-height:1.6; }
