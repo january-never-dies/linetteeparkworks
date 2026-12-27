@@ -412,13 +412,7 @@
   const toggle = controls.querySelector('button');
   const select = controls.querySelector('select');
   const hint = controls.querySelector('.translation-hint');
-  const tip = document.createElement('div');
-  tip.id = 'translation-tip';
-  tip.hidden = true;
-  tip.setAttribute('role', 'tooltip');
-  tip.setAttribute('dir', 'auto');
-  document.body.append(tip);
-
+  let restoreText, originalRects;
   const languages = 'ko ja zh zh-Hant es fr de it pt ru ar hi vi th id tr nl pl uk sv da fi no cs el he hu ro bg hr sk sl lt lv et bn ta te mr kn gu ml fa ur ms fil sw'.split(' ');
   const available = new Set(['ko']);
   const options = targetLanguage => ({ sourceLanguage: 'en', targetLanguage });
@@ -477,10 +471,8 @@
   function dismiss() {
     clearTimeout(timer);
     pending = null;
-    active?.classList.remove('translating');
-    active?.removeAttribute('aria-describedby');
-    active = null;
-    tip.hidden = true;
+    restoreText?.();
+    restoreText = originalRects = active = null;
   }
   async function configure() {
     const version = ++generation;
@@ -527,55 +519,12 @@
   toggle.onclick = () => { enabled = !enabled; configure(); };
   select.onchange = configure;
 
-  // Anchor to the text, never to the moving pointer. Prefer the space already read.
-  function positionTip(el) {
-    const viewport = window.visualViewport;
-    const left = (viewport?.offsetLeft ?? 0) + 12;
-    const right = left + (viewport?.width ?? document.documentElement.clientWidth) - 24;
-    const top = Math.max((viewport?.offsetTop ?? 0) + 12, controls.getBoundingClientRect().bottom + 6);
-    const bottom = top + (viewport?.height ?? innerHeight) - 24;
-    const rect = el.getBoundingClientRect();
-    const card = el.closest('.reference-thumbnail');
-    const image = card?.querySelector('.thumbnail-visual')?.getBoundingClientRect();
-    const limit = Math.min(440, right - left);
-    tip.style.maxWidth = limit + 'px';
-    tip.style.maxHeight = Math.floor((bottom - top) * .45) + 'px';
-    tip.style.width = 'max-content';
-    tip.style.left = left + 'px';
-    tip.style.top = top + 'px';
-    // Keep the project name, description and tags visible together.
-    if (image && image.bottom <= bottom && image.width >= 224 && rect.top >= image.bottom) {
-      tip.style.width = Math.min(limit, image.width - 20) + 'px';
-      const y = image.bottom - tip.offsetHeight - 10;
-      if (y >= Math.max(top, image.top + 10) && image.left + 10 >= left && image.left + 10 + tip.offsetWidth <= right) {
-        tip.style.left = image.left + 10 + 'px';
-        tip.style.top = y + 'px';
-        return;
-      }
-      tip.style.width = 'max-content';
-    }
-    const gap = 10;
-    const above = rect.top - top - gap;
-    const below = bottom - rect.bottom - gap;
-    const useAbove = above >= tip.offsetHeight || (below < tip.offsetHeight && above > below);
-    const room = useAbove ? above : below;
-    if (room < tip.offsetHeight) tip.style.maxHeight = Math.max(92, room) + 'px';
-    const x = Math.max(left, Math.min(rect.left, right - tip.offsetWidth));
-    // On phones keep the lines immediately after the selection available for tapping.
-    const dock = !card && matchMedia('(hover: none)').matches && below >= tip.offsetHeight;
-    const y = dock ? bottom - tip.offsetHeight :
-      useAbove ? rect.top - gap - tip.offsetHeight : rect.bottom + gap;
-    tip.style.left = x + 'px';
-    tip.style.top = Math.max(top, Math.min(y, bottom - tip.offsetHeight)) + 'px';
-  }
-
   async function show(el) {
     dismiss();
     if (!enabled || !el?.isConnected || (select.value !== 'ko' && !engine)) return;
     const version = generation;
     active = el;
     hint.hidden = true;
-    el.classList.add('translating');
     const source = sources.get(el);
     let result = translations[source];
     if (engine) {
@@ -585,44 +534,58 @@
       } catch {
         if (version !== generation) return;
         cache.delete(source);
-        result = 'Translation unavailable';
+        dismiss();
+        announce('Translation unavailable');
+        return;
       }
     }
     if (version !== generation || active !== el || !el.isConnected) return;
-    tip.lang = select.value;
-    tip.textContent = result;
-    tip.hidden = false;
-    tip.scrollTop = 0;
-    tip.classList.toggle('card-caption', !!el.closest('.reference-thumbnail'));
-    el.setAttribute('aria-describedby', tip.id);
-    positionTip(el);
+    const text = el.firstChild;
+    const original = text.data;
+    const oldLang = el.getAttribute('lang');
+    const oldDir = el.getAttribute('dir');
+    const rect = el.getBoundingClientRect();
+    originalRects = [...el.getClientRects()];
+    // Retain the source footprint when the translation is shorter.
+    el.style.setProperty('--source-height', rect.height + 'px');
+    el.style.setProperty('--source-width', rect.width + 'px');
+    el.classList.add('translating');
+    el.lang = select.value;
+    el.dir = 'auto';
+    text.data = original.replace(original.trim(), () => result);
+    restoreText = () => {
+      text.data = original;
+      el.classList.remove('translating');
+      el.style.removeProperty('--source-height');
+      el.style.removeProperty('--source-width');
+      if (oldLang === null) el.removeAttribute('lang');
+      else el.lang = oldLang;
+      if (oldDir === null) el.removeAttribute('dir');
+      else el.dir = oldDir;
+    };
   }
 
   const targetOf = el => el.closest('[data-translate]');
-  tip.addEventListener('pointerenter', () => {
-    clearTimeout(timer);
-    pending = null;
-  });
   document.addEventListener('pointermove', e => {
-    if (!enabled || e.pointerType !== 'mouse' || e.buttons || tip.contains(e.target)) return;
-    const el = targetOf(e.target);
-    if (el === pending && pending) return;
-    clearTimeout(timer);
-    pending = null;
-    if (el === active) return;
-    if (!el) {
-      timer = setTimeout(dismiss, 200);
-      return;
-    }
+    if (!enabled || e.pointerType !== 'mouse' || e.buttons) return;
+    let el = targetOf(e.target);
+    if (el && (el === active || el === pending)) return;
+    // A shorter inline translation can leave the cursor over empty space.
+    if (originalRects?.some(r => e.clientX >= r.left && e.clientX < r.right &&
+        e.clientY >= r.top && e.clientY < r.bottom)) return;
+    const wasReading = !!active;
+    dismiss();
+    if (wasReading) el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-translate]');
+    if (!el) return;
     pending = el;
-    timer = setTimeout(() => show(el), active ? 120 : 300);
+    timer = setTimeout(() => show(el), wasReading ? 120 : 250);
   });
   document.addEventListener('focusin', e => {
     if (!enabled || !e.target.matches(':focus-visible') || controls.contains(e.target)) return;
     show(targetOf(e.target) || e.target.querySelector('[data-translate]'));
   });
   document.addEventListener('click', e => {
-    if (!enabled || controls.contains(e.target) || tip.contains(e.target)) return;
+    if (!enabled || controls.contains(e.target)) return;
     const el = targetOf(e.target);
     if (el && el !== active && (e.pointerType === 'touch' || e.pointerType === 'pen' || matchMedia('(hover:none)').matches && e.detail)) {
       e.preventDefault();
@@ -637,9 +600,10 @@
       dismiss();
     }
   }, true);
-  document.addEventListener('scroll', e => {
-    if (e.target !== tip) dismiss();
-  }, true);
+  document.addEventListener('scroll', dismiss, true);
+  document.addEventListener('focusout', e => {
+    if (active && e.target.contains(active)) dismiss();
+  });
   window.addEventListener('resize', dismiss);
   window.visualViewport?.addEventListener('resize', dismiss);
   window.addEventListener('blur', dismiss);

@@ -137,7 +137,7 @@ html, body, .site-header, body.is-open .site-header, .direct-home,
 .translation-controls button:is(:hover,[aria-pressed=true]) { color: #c73b00 !important; }
 .translation-controls svg, .translation-controls path { color: inherit !important; }
 .translation-controls select { max-width: min(28vw, 132px); font-size: 14px; }
-#translation-tip, .translation-hint {
+.translation-hint {
   box-sizing: border-box;
   background: #fff;
   border: 1px solid #e6e6e6;
@@ -176,35 +176,24 @@ html, body, .site-header, body.is-open .site-header, .direct-home,
   max-width: min(24vw, 116px);
   padding: 0 3px;
 }
-#translation-tip {
-  position: fixed;
-  z-index: 1000;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 11px 15px;
-  font-size: 15px;
-  line-height: 1.58;
-  text-wrap: pretty;
-  border-radius: 10px;
-  border-color: #00000014;
-  box-shadow: 0 3px 16px #00000012, 0 1px 3px #00000008;
-}
-#translation-tip.card-caption {
-  background: rgba(255,255,255,.97);
-  box-shadow: 0 2px 10px #0002;
-  padding: 10px 13px;
-}
-#translation-tip:lang(ko) { word-break: keep-all; letter-spacing: -.015em; }
 .translating {
-  text-decoration: underline solid #f18a58 1.5px !important;
-  text-underline-offset: .22em;
-  text-decoration-skip-ink: auto;
+  box-sizing: border-box;
+  min-height: var(--source-height);
+  min-width: min(100%, var(--source-width));
+  overflow-wrap: anywhere;
+  font-family: "Leon Sans", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif !important;
+}
+.translating:lang(ko) { word-break: keep-all; letter-spacing: -.015em; }
+.landing-intro p > span.translating {
+  display: inline-block;
+  vertical-align: top;
+  min-height: round(up, var(--source-height), 1lh);
 }
 @media (max-width: 360px) {
   .translation-controls { gap: 0; }
   .translation-controls button { font-size: 14px; gap: 4px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  #translation-tip:not([hidden]) { animation: translation-in .12s ease-out; }
-  @keyframes translation-in { from { opacity: 0; } to { opacity: 1; } }
+.thumbnail-description.translating { text-wrap: balance; }
+body:has(.translation-controls [aria-pressed=true]) .reference-thumbnail {
+  -webkit-tap-highlight-color: transparent;
 }
