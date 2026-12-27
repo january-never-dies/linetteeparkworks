@@ -527,7 +527,49 @@
   toggle.onclick = () => { enabled = !enabled; configure(); };
   select.onchange = configure;
 
-  async function show(el, x, y) {
+  // Anchor to the text, never to the moving pointer. Prefer the space already read.
+  function positionTip(el) {
+    const viewport = window.visualViewport;
+    const left = (viewport?.offsetLeft ?? 0) + 12;
+    const right = left + (viewport?.width ?? document.documentElement.clientWidth) - 24;
+    const top = Math.max((viewport?.offsetTop ?? 0) + 12, controls.getBoundingClientRect().bottom + 6);
+    const bottom = top + (viewport?.height ?? innerHeight) - 24;
+    const rect = el.getBoundingClientRect();
+    const card = el.closest('.reference-thumbnail');
+    const image = card?.querySelector('.thumbnail-visual')?.getBoundingClientRect();
+    const limit = Math.min(440, right - left);
+    tip.style.maxWidth = limit + 'px';
+    tip.style.maxHeight = Math.floor((bottom - top) * .45) + 'px';
+    tip.style.width = 'max-content';
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    // Keep the project name, description and tags visible together.
+    if (image && image.bottom <= bottom && image.width >= 224 && rect.top >= image.bottom) {
+      tip.style.width = Math.min(limit, image.width - 20) + 'px';
+      const y = image.bottom - tip.offsetHeight - 10;
+      if (y >= Math.max(top, image.top + 10) && image.left + 10 >= left && image.left + 10 + tip.offsetWidth <= right) {
+        tip.style.left = image.left + 10 + 'px';
+        tip.style.top = y + 'px';
+        return;
+      }
+      tip.style.width = 'max-content';
+    }
+    const gap = 10;
+    const above = rect.top - top - gap;
+    const below = bottom - rect.bottom - gap;
+    const useAbove = above >= tip.offsetHeight || (below < tip.offsetHeight && above > below);
+    const room = useAbove ? above : below;
+    if (room < tip.offsetHeight) tip.style.maxHeight = Math.max(92, room) + 'px';
+    const x = Math.max(left, Math.min(rect.left, right - tip.offsetWidth));
+    // On phones keep the lines immediately after the selection available for tapping.
+    const dock = !card && matchMedia('(hover: none)').matches && below >= tip.offsetHeight;
+    const y = dock ? bottom - tip.offsetHeight :
+      useAbove ? rect.top - gap - tip.offsetHeight : rect.bottom + gap;
+    tip.style.left = x + 'px';
+    tip.style.top = Math.max(top, Math.min(y, bottom - tip.offsetHeight)) + 'px';
+  }
+
+  async function show(el) {
     dismiss();
     if (!enabled || !el?.isConnected || (select.value !== 'ko' && !engine)) return;
     const version = generation;
@@ -551,35 +593,29 @@
     tip.textContent = result;
     tip.hidden = false;
     tip.scrollTop = 0;
+    tip.classList.toggle('card-caption', !!el.closest('.reference-thumbnail'));
     el.setAttribute('aria-describedby', tip.id);
-    const rect = el.getBoundingClientRect();
-    const clamp = (n, max) => Math.max(12, Math.min(n, max - 12));
-    const left = (x ?? rect.left) - 18;
-    const below = (y ?? rect.bottom) + (y == null ? 8 : 20);
-    const above = (y ?? rect.top) - tip.offsetHeight - (y == null ? 8 : 16);
-    tip.style.left = clamp(left, innerWidth - tip.offsetWidth) + 'px';
-    tip.style.top = clamp(below + tip.offsetHeight + 12 <= innerHeight ? below : above, innerHeight - tip.offsetHeight) + 'px';
+    positionTip(el);
   }
 
   const targetOf = el => el.closest('[data-translate]');
-  tip.addEventListener('pointerenter', () => clearTimeout(timer));
+  tip.addEventListener('pointerenter', () => {
+    clearTimeout(timer);
+    pending = null;
+  });
   document.addEventListener('pointermove', e => {
     if (!enabled || e.pointerType !== 'mouse' || e.buttons || tip.contains(e.target)) return;
     const el = targetOf(e.target);
-    if (active && active === el) {
-      clearTimeout(timer);
+    if (el === pending && pending) return;
+    clearTimeout(timer);
+    pending = null;
+    if (el === active) return;
+    if (!el) {
+      timer = setTimeout(dismiss, 200);
       return;
     }
-    if (pending && pending === el) return;
-    if (active && !el) {
-      clearTimeout(timer);
-      timer = setTimeout(dismiss, 160);
-      return;
-    }
-    dismiss();
-    if (!el) return;
     pending = el;
-    timer = setTimeout(() => show(el, e.clientX, e.clientY), 380);
+    timer = setTimeout(() => show(el), active ? 120 : 300);
   });
   document.addEventListener('focusin', e => {
     if (!enabled || !e.target.matches(':focus-visible') || controls.contains(e.target)) return;
@@ -591,7 +627,7 @@
     if (el && el !== active && (e.pointerType === 'touch' || e.pointerType === 'pen' || matchMedia('(hover:none)').matches && e.detail)) {
       e.preventDefault();
       e.stopPropagation();
-      show(el, e.clientX);
+      show(el);
     } else dismiss();
   }, true);
   document.addEventListener('keydown', e => {
@@ -605,7 +641,10 @@
     if (e.target !== tip) dismiss();
   }, true);
   window.addEventListener('resize', dismiss);
+  window.visualViewport?.addEventListener('resize', dismiss);
   window.addEventListener('blur', dismiss);
-  document.documentElement.addEventListener('pointerleave', dismiss);
+  document.documentElement.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse') dismiss();
+  });
   window.prepareTranslations(document.querySelector('#home'));
 })();

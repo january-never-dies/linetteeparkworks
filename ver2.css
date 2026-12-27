@@ -159,14 +159,52 @@ html, body, .site-header, body.is-open .site-header, .direct-home,
   pointer-events: none;
 }
 .menu-open .translation-hint { display: none; }
+.translation-controls:has([aria-pressed=true]) {
+  background: #f6f6f4;
+  border-radius: 24px;
+  padding-inline: 7px;
+}
+.translation-controls button[aria-pressed=true]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.translation-controls select {
+  width: auto;
+  max-width: min(24vw, 116px);
+  padding: 0 3px;
+}
 #translation-tip {
   position: fixed;
   z-index: 1000;
-  width: max-content;
-  max-width: min(390px, 100vw - 24px);
-  max-height: 44vh;
   overflow: auto;
   overscroll-behavior: contain;
+  padding: 11px 15px;
+  font-size: 15px;
+  line-height: 1.58;
+  text-wrap: pretty;
+  border-radius: 10px;
+  border-color: #00000014;
+  box-shadow: 0 3px 16px #00000012, 0 1px 3px #00000008;
 }
-#translation-tip:lang(ko) { word-break: keep-all; }
-.translating { background-color: #ffede3 !important; border-radius: 3px; }
+#translation-tip.card-caption {
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 2px 10px #0002;
+  padding: 10px 13px;
+}
+#translation-tip:lang(ko) { word-break: keep-all; letter-spacing: -.015em; }
+.translating {
+  text-decoration: underline solid #f18a58 1.5px !important;
+  text-underline-offset: .22em;
+  text-decoration-skip-ink: auto;
+}
+@media (max-width: 360px) {
+  .translation-controls { gap: 0; }
+  .translation-controls button { font-size: 14px; gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #translation-tip:not([hidden]) { animation: translation-in .12s ease-out; }
+  @keyframes translation-in { from { opacity: 0; } to { opacity: 1; } }
+}
