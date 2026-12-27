@@ -406,7 +406,7 @@
     </button>
     <select hidden aria-label="Translate into"></select>
     <div hidden class="translation-hint" role="status"></div>`;
-  header.prepend(controls);
+  // The translation controls are mounted only for desktop-sized, non-touch-only layouts.
   const toggle = controls.querySelector('button');
   const select = controls.querySelector('select');
   const hint = controls.querySelector('.translation-hint');
@@ -756,5 +756,19 @@
     if (!popup.hidden) place(popup, popup.offsetLeft, popup.offsetTop);
     else dismiss();
   });
+  const mobileLayout = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)');
+  function syncTranslationVisibility() {
+    if (mobileLayout.matches) {
+      if (enabled) {
+        enabled = false;
+        configure();
+      }
+      controls.remove();
+      return;
+    }
+    if (!controls.isConnected) header.prepend(controls);
+  }
+  mobileLayout.addEventListener('change', syncTranslationVisibility);
   window.prepareTranslations(document.querySelector('#home'));
+  syncTranslationVisibility();
 })();
