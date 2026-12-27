@@ -1,5 +1,6 @@
 (() => {
   const translations = {
+  "I’m a maker exploring new ways to experience and interact with the world through art, design, and technology.": "예술, 디자인, 기술을 통해 세상을 경험하고 상호작용하는 새로운 방식을 탐구하는 창작자입니다.",
   "Hello!": "안녕하세요.",
   "I’m a maker working across design, technology, and pop culture. I turn playful ideas into things people can use.": "디자인과 기술, 대중문화를 오가며 재밌는 아이디어를 사람들이 직접 써볼 수 있는 형태로 만드는 메이커 박세빈입니다.",
   "My taste falls somewhere between pop culture and minimalism. I love the games I grew up with, odd little objects, and familiar things that feel a little strange.": "제 취향은 팝 컬처와 미니멀리즘 사이 어딘가에 있습니다. 어릴 적 즐기던 게임, 엉뚱한 소품, 익숙한데 어딘가 낯선 것들을 좋아합니다.",
