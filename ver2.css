@@ -116,29 +116,57 @@ html, body, .site-header, body.is-open .site-header, .direct-home,
   }
 }
 
-/* Match the visual density of Leon Sans without changing Latin weights. */
-@font-face {
-  font-family: "Gmarket Sans";
-  font-weight: 100 500;
-  font-display: swap;
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff") format("woff");
+.site-header { gap: 10px; }
+.site-header .translation-controls + .menu-toggle { margin-inline-start: 0; }
+.translation-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 6px;
 }
-@font-face {
-  font-family: "Gmarket Sans";
-  font-weight: 501 900;
-  font-display: swap;
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff") format("woff");
+.translation-controls :is(button,select) {
+  background: transparent;
+  border: 0;
+  font-size: 15px;
+  height: 44px;
+  padding: 0 6px;
+  cursor: pointer;
 }
-.language-switch { display:flex; align-items:center; margin-left:auto; font-size:14px; }
-.language-switch span { opacity:.45; }
-.language-switch button { background:none; border:0; padding:0 8px; height:44px; font-size:14px; cursor:pointer; opacity:.55; }
-.language-switch button[aria-pressed=true] { opacity:1; font-weight:600; }
-.language-switch button:hover { opacity:1; }
-.site-header:has(.language-switch) { gap:10px; }
-.site-header .language-switch + .menu-toggle { margin-inline-start:0; }
-html:lang(ko) body, html:lang(ko) body * {
-  font-family:"Leon Sans", "Gmarket Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
-  word-break:keep-all; overflow-wrap:anywhere;
+.translation-controls button { display: flex; align-items: center; gap: 7px; }
+.translation-controls button:is(:hover,[aria-pressed=true]) { color: #c73b00 !important; }
+.translation-controls svg, .translation-controls path { color: inherit !important; }
+.translation-controls select { max-width: min(28vw, 132px); font-size: 14px; }
+#translation-tip, .translation-hint {
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  box-shadow: 0 5px 22px #0001, 0 2px 4px #00000006;
+  border-radius: 12px;
+  padding: 13px 16px;
+  font: 400 16px/1.65 system-ui, sans-serif;
+  font-family: "Leon Sans", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif !important;
+  overflow-wrap: anywhere;
+  letter-spacing: normal;
 }
-html:lang(ko) body :is(p,li,.thumbnail-description) { font-weight:400 !important; line-height:1.7 !important; }
-html:lang(ko) body figcaption { font-weight:300 !important; line-height:1.6; }
+.translation-hint {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: max-content;
+  max-width: calc(100vw - 108px);
+  font-size: 14px;
+  pointer-events: none;
+}
+.menu-open .translation-hint { display: none; }
+#translation-tip {
+  position: fixed;
+  z-index: 1000;
+  width: max-content;
+  max-width: min(390px, 100vw - 24px);
+  max-height: 44vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#translation-tip:lang(ko) { word-break: keep-all; }
+.translating { background-color: #ffede3 !important; border-radius: 3px; }

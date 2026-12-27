@@ -397,52 +397,215 @@
   "Proposed reading sequence": "독서 과정",
   "Open full-resolution World Cone campaign board": "World Cone 캠페인 보드 크게 보기"
 };
-  const originals = new WeakMap();
-  const key = 'linetteeparkworks.language';
-  const bar = document.createElement('div');
-  bar.className = 'language-switch';
-  bar.setAttribute('role','group');
-  bar.innerHTML = '<button type="button" lang="en" data-lang="en" aria-label="English">EN</button><span aria-hidden="true">/</span><button type="button" lang="ko" data-lang="ko" aria-label="한국어">KR</button>';
-  document.querySelector('.site-header').prepend(bar);
+  const header = document.querySelector('.site-header');
+  const controls = document.createElement('div');
+  controls.className = 'translation-controls';
+  controls.innerHTML = `
+    <button type="button" aria-pressed="false" aria-label="Translation Mode" title="Translation Mode">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 5h13M8.5 2v3M12 5c-1 6-5 10-10 12M5 9c1 2 3 5 6 6M12 22l5-13 5 13M14 18h6"/>
+      </svg>Translate
+    </button>
+    <select hidden aria-label="Translate into"></select>
+    <div hidden class="translation-hint" role="status"></div>`;
+  header.prepend(controls);
+  const toggle = controls.querySelector('button');
+  const select = controls.querySelector('select');
+  const hint = controls.querySelector('.translation-hint');
+  const tip = document.createElement('div');
+  tip.id = 'translation-tip';
+  tip.hidden = true;
+  tip.setAttribute('role', 'tooltip');
+  tip.setAttribute('dir', 'auto');
+  document.body.append(tip);
 
-  function localize(root) {
-    const korean = document.documentElement.lang === 'ko';
+  const languages = 'ko ja zh zh-Hant es fr de it pt ru ar hi vi th id tr nl pl uk sv da fi no cs el he hu ro bg hr sk sl lt lv et bn ta te mr kn gu ml fa ur ms fil sw'.split(' ');
+  const available = new Set(['ko']);
+  const options = targetLanguage => ({ sourceLanguage: 'en', targetLanguage });
+  const preferred = navigator.languages.map(locale => {
+    const tag = new Intl.Locale(locale);
+    return tag.language === 'zh' && tag.maximize().script === 'Hant' ? 'zh-Hant' : tag.language;
+  });
+  const languageName = code => new Intl.DisplayNames([code], {type:'language'}).of(code);
+  select.add(new Option('한국어', 'ko'));
+  if (window.Translator?.availability) {
+    Promise.all(languages.slice(1).map(async code => {
+      try {
+        if (await Translator.availability(options(code)) !== 'unavailable') available.add(code);
+      } catch { /* Unsupported language pair. */ }
+    })).then(() => {
+      for (const code of languages.slice(1)) {
+        if (available.has(code)) select.add(new Option(languageName(code), code));
+      }
+      if (!enabled) select.value = preferred.find(code => available.has(code)) || 'ko';
+    });
+  }
+
+  let enabled = false, engine, active, pending, timer, hintTimer, generation = 0;
+  const cache = new Map();
+  const sources = new WeakMap();
+  const normalize = text => text.trim().replace(/\s+/g, ' ');
+  // Preserve the original text and layout, separating only mixed text and line breaks.
+  window.prepareTranslations = root => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
     while (walker.nextNode()) {
       const node = walker.currentNode;
-      if (node.parentElement.closest('script,style,.language-switch')) continue;
-      const source = originals.get(node) ?? node.data;
-      const translated = translations[source.trim().replace(/\s+/g,' ')];
-      if (!translated) continue;
-      originals.set(node,source);
-      node.data = korean ? source.replace(source.trim(), translated) : source;
+      if (Object.hasOwn(translations, normalize(node.data)) &&
+          !node.parentElement.closest('script,style,svg,[data-translate]')) nodes.push(node);
     }
-    for (const el of root.querySelectorAll('[aria-label]')) {
-      if (el.closest('.language-switch')) continue;
-      const label = el.matches('.menu-toggle') ?
-        (el.getAttribute('aria-expanded') === 'true' ? 'Close menu' : 'Open menu') :
-        (originals.get(el) ?? el.getAttribute('aria-label'));
-      originals.set(el,label);
-      const translated = translations[label] ?? (label.startsWith('View ') ? label.slice(5)+' 보기' : label);
-      el.setAttribute('aria-label',korean ? translated : label);
+    for (const node of nodes) {
+      let target = node.parentElement;
+      if (target.childNodes.length > 1) {
+        target = document.createElement('span');
+        node.replaceWith(target);
+        target.append(node);
+      }
+      sources.set(target, normalize(node.data));
+      target.dataset.translate = '';
+      if (enabled && !target.closest('a,button,summary')) target.tabIndex = 0;
     }
+    dismiss();
+  };
+
+  function announce(message, delay = 3200) {
+    clearTimeout(hintTimer);
+    hint.textContent = message;
+    hint.hidden = false;
+    if (delay) hintTimer = setTimeout(() => hint.hidden = true, delay);
   }
-  window.localizePortfolio = localize;
-  function select(lang) {
-    document.documentElement.lang = lang;
-    bar.setAttribute('aria-label',lang === 'ko' ? '언어 선택' : 'Language');
-    for (const button of bar.querySelectorAll('button')) {
-      button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
-    }
-    localize(document.body);
+  function dismiss() {
+    clearTimeout(timer);
+    pending = null;
+    active?.classList.remove('translating');
+    active?.removeAttribute('aria-describedby');
+    active = null;
+    tip.hidden = true;
   }
-  bar.addEventListener('click', event => {
-    const lang = event.target.dataset.lang;
-    if (!lang) return;
-    select(lang);
-    try { localStorage.setItem(key,lang); } catch {}
+  async function configure() {
+    const version = ++generation;
+    dismiss();
+    engine?.destroy();
+    engine = null;
+    cache.clear();
+    hint.hidden = true;
+    select.hidden = !enabled;
+    toggle.setAttribute('aria-pressed', String(enabled));
+    for (const el of document.querySelectorAll('[data-translate]')) {
+      if (!el.closest('a,button,summary')) {
+        if (enabled) el.tabIndex = 0;
+        else el.removeAttribute('tabindex');
+      }
+    }
+    if (!enabled) return;
+    if (select.value !== 'ko') {
+      announce('Preparing translation…', 0);
+      try {
+        const translator = await Translator.create({
+          ...options(select.value),
+          monitor(m) {
+            m.addEventListener('downloadprogress', e => {
+              if (version === generation) announce('Downloading language · ' + Math.round(e.loaded * 100) + '%', 0);
+            });
+          }
+        });
+        if (version !== generation) return translator.destroy();
+        engine = translator;
+      } catch {
+        if (version !== generation) return;
+        enabled = false;
+        configure();
+        select.value = 'ko';
+        announce('Language unavailable. Try again or use 한국어.');
+        return;
+      }
+    }
+    const touch = matchMedia('(hover: none)').matches;
+    announce(select.value === 'ko' ? (touch ? '영문을 탭하면 한국어 번역이 보여요.' : '영문에 커서를 올려 한국어로 읽어보세요.') :
+      (touch ? 'Tap text to translate.' : 'Hover over text to translate.'));
+  }
+  toggle.onclick = () => { enabled = !enabled; configure(); };
+  select.onchange = configure;
+
+  async function show(el, x, y) {
+    dismiss();
+    if (!enabled || !el?.isConnected || (select.value !== 'ko' && !engine)) return;
+    const version = generation;
+    active = el;
+    hint.hidden = true;
+    el.classList.add('translating');
+    const source = sources.get(el);
+    let result = translations[source];
+    if (engine) {
+      try {
+        if (!cache.has(source)) cache.set(source, engine.translate(source));
+        result = await cache.get(source);
+      } catch {
+        if (version !== generation) return;
+        cache.delete(source);
+        result = 'Translation unavailable';
+      }
+    }
+    if (version !== generation || active !== el || !el.isConnected) return;
+    tip.lang = select.value;
+    tip.textContent = result;
+    tip.hidden = false;
+    tip.scrollTop = 0;
+    el.setAttribute('aria-describedby', tip.id);
+    const rect = el.getBoundingClientRect();
+    const clamp = (n, max) => Math.max(12, Math.min(n, max - 12));
+    const left = (x ?? rect.left) - 18;
+    const below = (y ?? rect.bottom) + (y == null ? 8 : 20);
+    const above = (y ?? rect.top) - tip.offsetHeight - (y == null ? 8 : 16);
+    tip.style.left = clamp(left, innerWidth - tip.offsetWidth) + 'px';
+    tip.style.top = clamp(below + tip.offsetHeight + 12 <= innerHeight ? below : above, innerHeight - tip.offsetHeight) + 'px';
+  }
+
+  const targetOf = el => el.closest('[data-translate]');
+  tip.addEventListener('pointerenter', () => clearTimeout(timer));
+  document.addEventListener('pointermove', e => {
+    if (!enabled || e.pointerType !== 'mouse' || e.buttons || tip.contains(e.target)) return;
+    const el = targetOf(e.target);
+    if (active && active === el) {
+      clearTimeout(timer);
+      return;
+    }
+    if (pending && pending === el) return;
+    if (active && !el) {
+      clearTimeout(timer);
+      timer = setTimeout(dismiss, 160);
+      return;
+    }
+    dismiss();
+    if (!el) return;
+    pending = el;
+    timer = setTimeout(() => show(el, e.clientX, e.clientY), 380);
   });
-  let saved;
-  try { saved = localStorage.getItem(key); } catch {}
-  select(saved === 'ko' ? 'ko' : 'en');
+  document.addEventListener('focusin', e => {
+    if (!enabled || !e.target.matches(':focus-visible') || controls.contains(e.target)) return;
+    show(targetOf(e.target) || e.target.querySelector('[data-translate]'));
+  });
+  document.addEventListener('click', e => {
+    if (!enabled || controls.contains(e.target) || tip.contains(e.target)) return;
+    const el = targetOf(e.target);
+    if (el && el !== active && (e.pointerType === 'touch' || e.pointerType === 'pen' || matchMedia('(hover:none)').matches && e.detail)) {
+      e.preventDefault();
+      e.stopPropagation();
+      show(el, e.clientX);
+    } else dismiss();
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && (active || pending || !hint.hidden)) {
+      e.stopPropagation();
+      hint.hidden = true;
+      dismiss();
+    }
+  }, true);
+  document.addEventListener('scroll', e => {
+    if (e.target !== tip) dismiss();
+  }, true);
+  window.addEventListener('resize', dismiss);
+  window.addEventListener('blur', dismiss);
+  document.documentElement.addEventListener('pointerleave', dismiss);
+  window.prepareTranslations(document.querySelector('#home'));
 })();

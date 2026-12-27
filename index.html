@@ -730,7 +730,7 @@ body.is-open .site-header.scrolled-away { opacity:1;transform:none;pointer-event
 .expanded-panel .works .project-outcomes .work-link {display:inline-flex;margin:0 24px 12px 0;}
 .expanded-panel .works .project-outcomes .work-link-note {margin:0;font-size:14px;line-height:1.6;max-width:800px;}
 </style>
-<link rel="stylesheet" href="ver2.css?v=gmarket2">
+<link rel="stylesheet" href="ver2.css?v=translate1">
 <style>
 .ilmipilsal-project .project-hero img {width:100%;height:auto;object-fit:contain;aspect-ratio:auto}
 .ilmipilsal-project .work-info,.ilmipilsal-project .project-hero {grid-column:1/-1}
@@ -826,7 +826,7 @@ overview.append(overview.querySelector('[data-project-open="ive"]'),overview.que
 document.querySelector('#landing-projects').append(overview);
 let lastTrigger=null;
 let menuCloseTimer;
-function setMenu(open){clearTimeout(menuCloseTimer);header.classList.toggle('menu-open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',document.documentElement.lang==='ko'?(open?'메뉴 닫기':'메뉴 열기'):(open?'Close menu':'Open menu'));}
+function setMenu(open){clearTimeout(menuCloseTimer);header.classList.toggle('menu-open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',(open?'Close menu':'Open menu'));}
 function openDetail(key,trigger){
  if(hiddenProjects.has(key))return;
  const source=works.querySelector('[data-project="'+key+'"]');if(!source)return;
@@ -846,7 +846,7 @@ function openDetail(key,trigger){
  }
  section.append(detail);content.replaceChildren(section);showPanel();
 }
-function showPanel(){window.localizePortfolio?.(content);setMenu(false);panel.classList.add('visible','open');panel.setAttribute('aria-hidden','false');document.body.classList.add('is-open');panel.scrollTop=0;panel.querySelector('.close').focus({preventScroll:true});}
+function showPanel(){window.prepareTranslations?.(content);setMenu(false);panel.classList.add('visible','open');panel.setAttribute('aria-hidden','false');document.body.classList.add('is-open');panel.scrollTop=0;panel.querySelector('.close').focus({preventScroll:true});}
 function closePanel(){panel.classList.remove('visible','open');panel.setAttribute('aria-hidden','true');document.body.classList.remove('is-open');content.replaceChildren();lastTrigger?.focus({preventScroll:true});}
 const navigation = document.getElementById('primary-nav');
 for (const region of [menu, navigation]) {
@@ -889,7 +889,7 @@ document.addEventListener('keydown',event=>{
  }
 });
 </script>
-  <script src="language.js"></script>
+  <script src="language.js?v=translate1"></script>
 </body>
 </html>
 
