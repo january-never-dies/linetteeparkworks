@@ -255,3 +255,14 @@ body:has(.translation-controls [aria-pressed=true]) [data-translate]::selection 
   background: #c7e4ff;
   color: #0f2b46;
 }
+
+.airbook-stages { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 24px; }
+.airbook-stages img, .cupid-choice img { display: block; width: 100%; height: auto; border-radius: var(--image-radius); }
+.cupid-choice { margin: 20px 0 0; }
+.airbook-project .airbook-prototype { height: auto; aspect-ratio: 2880/1700; margin-top: 12px; }
+.airbook-project .airbook-prototype:has(iframe) { aspect-ratio: auto; height: clamp(420px,48vw,640px); }
+.airbook-project .airbook-prototype > img { display: block; object-fit: contain; }
+@media (max-width: 600px) {
+  .airbook-project .airbook-prototype .airbook-load { bottom: 6px; padding: 8px 14px; font-size: 13px; }
+  .airbook-stages { gap: 6px; }
+}
