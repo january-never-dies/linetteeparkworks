@@ -412,7 +412,94 @@
   const toggle = controls.querySelector('button');
   const select = controls.querySelector('select');
   const hint = controls.querySelector('.translation-hint');
-  let restoreText, originalRects;
+  const popup = document.createElement('div');
+  popup.className = 'tr-window';
+  popup.hidden = true;
+  popup.setAttribute('role','dialog');
+  popup.setAttribute('aria-label','Translation');
+  popup.innerHTML = `    <div class="tr-bar">
+      <span class="tr-grip" aria-hidden="true">⠿</span>
+      <span>English</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>
+      <select aria-label="Translate into"></select>
+      <button type="button" aria-label="Close translation" title="Close (Esc)" data-action="close">
+        <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="tr-output" dir="auto" aria-live="polite"></div>
+    <div class="tr-tools">
+      <button type="button" aria-label="Listen" title="Listen" data-action="speak">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>
+      </button>
+      <span role="status"></span>
+      <button type="button" aria-label="Copy translation" title="Copy translation" data-action="copy">
+        <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+      </button>
+    </div>
+`;
+  const output = popup.querySelector('.tr-output');
+  const status = popup.querySelector('[role=status]');
+  const bar = popup.querySelector('.tr-bar');
+  const language = bar.querySelector('select');
+  const speak = popup.querySelector('[data-action=speak]');
+  const copy = popup.querySelector('[data-action=copy]');
+  const icon = document.createElement('button');
+  icon.type = 'button';
+  icon.className = 'tr-icon';
+  icon.hidden = true;
+  icon.title = 'Translate selection';
+  icon.setAttribute('aria-label', icon.title);
+  icon.append(toggle.querySelector('svg').cloneNode(true));
+  document.body.append(icon, popup);
+
+  function place(node, x, y) {
+    const edge = 12;
+    node.style.left = Math.max(edge, Math.min(x, document.documentElement.clientWidth - node.offsetWidth - edge)) + 'px';
+    node.style.top = Math.max(edge, Math.min(y, innerHeight - node.offsetHeight - edge)) + 'px';
+  }
+  function align(node, r) {
+    const y = r.bottom + 8;
+    const above = r.top - node.offsetHeight - 8;
+    place(node, node === icon ? r.right + 5 : r.left, y + node.offsetHeight < innerHeight - 12 || above < 12 ? y : above);
+  }
+  let drag, moved, utterance;
+  bar.onpointerdown = e => {
+    if (e.target.closest('button,select') || e.button) return;
+    bar.setPointerCapture(e.pointerId);
+    drag = [e.clientX - popup.offsetLeft, e.clientY - popup.offsetTop];
+  };
+  bar.onpointermove = e => {
+    if (!drag) return;
+    moved = true;
+    place(popup, e.clientX - drag[0], e.clientY - drag[1]);
+  };
+  bar.onlostpointercapture = () => { drag = null; };
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(output.textContent);
+      status.textContent = 'Copied';
+    } catch { status.textContent = 'Select text to copy'; }
+  };
+  function stopAudio() {
+    if (utterance) speechSynthesis.cancel();
+    utterance = null;
+    speak.setAttribute('aria-label', 'Listen');
+    speak.title = 'Listen';
+  }
+  speak.hidden = !window.speechSynthesis;
+  speak.onclick = () => {
+    if (utterance) return stopAudio();
+    const line = new SpeechSynthesisUtterance(output.textContent);
+    line.lang = output.lang;
+    line.onend = line.onerror = () => {
+      if (utterance === line) stopAudio();
+    };
+    utterance = line;
+    speak.title = 'Stop';
+    speak.setAttribute('aria-label', 'Stop');
+    speechSynthesis.speak(line);
+  };
+
   const languages = 'ko ja zh zh-Hant es fr de it pt ru ar hi vi th id tr nl pl uk sv da fi no cs el he hu ro bg hr sk sl lt lv et bn ta te mr kn gu ml fa ur ms fil sw'.split(' ');
   const available = new Set(['ko']);
   const options = targetLanguage => ({ sourceLanguage: 'en', targetLanguage });
@@ -435,7 +522,7 @@
     });
   }
 
-  let enabled = false, engine, active, pending, timer, hintTimer, generation = 0;
+  let enabled = false, engine, hintTimer, generation = 0;
   const cache = new Map();
   const sources = new WeakMap();
   const normalize = text => text.trim().replace(/\s+/g, ' ');
@@ -467,12 +554,6 @@
     hint.textContent = message;
     hint.hidden = false;
     if (delay) hintTimer = setTimeout(() => hint.hidden = true, delay);
-  }
-  function dismiss() {
-    clearTimeout(timer);
-    pending = null;
-    restoreText?.();
-    restoreText = originalRects = active = null;
   }
   async function configure() {
     const version = ++generation;
@@ -513,102 +594,169 @@
       }
     }
     const touch = matchMedia('(hover: none)').matches;
-    announce(select.value === 'ko' ? (touch ? '영문을 탭하면 한국어 번역이 보여요.' : '영문에 커서를 올려 한국어로 읽어보세요.') :
-      (touch ? 'Tap text to translate.' : 'Hover over text to translate.'));
+    announce(select.value === 'ko' ? (touch ? '영문을 탭한 뒤 번역 아이콘을 누르세요.' : '영문을 드래그한 뒤 번역 아이콘을 누르세요.') :
+      (touch ? 'Tap text, then the translate icon.' : 'Select text, then click the translate icon.'));
   }
   toggle.onclick = () => { enabled = !enabled; configure(); };
   select.onchange = configure;
 
-  async function show(el) {
-    dismiss();
-    if (!enabled || !el?.isConnected || (select.value !== 'ko' && !engine)) return;
-    const version = generation;
-    active = el;
-    hint.hidden = true;
-    const source = sources.get(el);
-    let result = translations[source];
-    if (engine) {
-      try {
-        if (!cache.has(source)) cache.set(source, engine.translate(source));
-        result = await cache.get(source);
-      } catch {
-        if (version !== generation) return;
-        cache.delete(source);
-        dismiss();
-        announce('Translation unavailable');
-        return;
-      }
-    }
-    if (version !== generation || active !== el || !el.isConnected) return;
-    const text = el.firstChild;
-    const original = text.data;
-    const oldLang = el.getAttribute('lang');
-    const oldDir = el.getAttribute('dir');
-    const rect = el.getBoundingClientRect();
-    originalRects = [...el.getClientRects()];
-    // Retain the source footprint when the translation is shorter.
-    el.style.setProperty('--source-height', rect.height + 'px');
-    el.style.setProperty('--source-width', rect.width + 'px');
-    el.classList.add('translating');
-    el.lang = select.value;
-    el.dir = 'auto';
-    text.data = original.replace(original.trim(), () => result);
-    restoreText = () => {
-      text.data = original;
-      el.classList.remove('translating');
-      el.style.removeProperty('--source-height');
-      el.style.removeProperty('--source-width');
-      if (oldLang === null) el.removeAttribute('lang');
-      else el.lang = oldLang;
-      if (oldDir === null) el.removeAttribute('dir');
-      else el.dir = oldDir;
-    };
+  let current, request = 0, timer, partialEngine;
+  function dismiss() {
+    clearTimeout(timer);
+    request++;
+    stopAudio();
+    current = null;
+    moved = false;
+    popup.hidden = icon.hidden = true;
   }
-
-  const targetOf = el => el.closest('[data-translate]');
-  document.addEventListener('pointermove', e => {
-    if (!enabled || e.pointerType !== 'mouse' || e.buttons) return;
-    let el = targetOf(e.target);
-    if (el && (el === active || el === pending)) return;
-    // A shorter inline translation can leave the cursor over empty space.
-    if (originalRects?.some(r => e.clientX >= r.left && e.clientX < r.right &&
-        e.clientY >= r.top && e.clientY < r.bottom)) return;
-    const wasReading = !!active;
+  popup.querySelector('[data-action=close]').onclick = () => {
     dismiss();
-    if (wasReading) el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-translate]');
-    if (!el) return;
-    pending = el;
-    timer = setTimeout(() => show(el), wasReading ? 120 : 250);
-  });
-  document.addEventListener('focusin', e => {
-    if (!enabled || !e.target.matches(':focus-visible') || controls.contains(e.target)) return;
-    show(targetOf(e.target) || e.target.querySelector('[data-translate]'));
-  });
-  document.addEventListener('click', e => {
-    if (!enabled || controls.contains(e.target)) return;
-    const el = targetOf(e.target);
-    if (el && el !== active && (e.pointerType === 'touch' || e.pointerType === 'pen' || matchMedia('(hover:none)').matches && e.detail)) {
-      e.preventDefault();
-      e.stopPropagation();
-      show(el);
-    } else dismiss();
-  }, true);
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && (active || pending || !hint.hidden)) {
-      e.stopPropagation();
-      hint.hidden = true;
+    getSelection().removeAllRanges();
+  };
+  function offer(item) {
+    dismiss();
+    current = item;
+    hint.hidden = true;
+    icon.hidden = false;
+    align(icon, item.end);
+  }
+  function selectionItem() {
+    const selection = getSelection();
+    if (!selection.rangeCount || selection.isCollapsed) return;
+    const range = selection.getRangeAt(0);
+    const root = document.body.classList.contains('is-open') ? document.querySelector('.expanded-content') : document.querySelector('#home');
+    if (!root.contains(range.commonAncestorContainer)) return;
+    const text = normalize(selection.toString());
+    if (!text) return;
+    const parts = [...root.querySelectorAll('[data-translate]')].filter(el => range.intersectsNode(el) && el.getClientRects().length).map(el => sources.get(el));
+    const rects = range.getClientRects();
+    if (!rects.length) return;
+    return {text, parts, rect:range.getBoundingClientRect(), end:rects[rects.length - 1]};
+  }
+  function whole(el) {
+    const rect = el.getBoundingClientRect();
+    return {text:sources.get(el), parts:[sources.get(el)], rect, end:rect, el};
+  }
+  async function render() {
+    const item = current;
+    if (!item) return;
+    const id = ++request;
+    stopAudio();
+    icon.hidden = hint.hidden = true;
+    popup.hidden = false;
+    language.replaceChildren(...[...select.options].map(o => o.cloneNode(true)));
+    language.value = select.value;
+    status.textContent = '';
+    output.lang = select.value;
+    output.textContent = 'Translating…';
+    speak.disabled = copy.disabled = true;
+    if (!moved) align(popup, item.rect);
+    const {text, parts} = item;
+    let result, note = '';
+    try {
+      if (select.value === 'ko') {
+        result = translations[text];
+        if (!result && parts.length && normalize(parts.join(' ')) === text) result = parts.map(p => translations[p]).join('\n');
+        if (!result && window.Translator) {
+          try {
+            if (!partialEngine) {
+              status.textContent = '한국어 번역 준비 중…';
+              partialEngine = await Translator.create(options('ko'));
+            }
+            if (id !== request) return;
+            result = await partialEngine.translate(text);
+          } catch { /* Use the surrounding portfolio copy when available. */ }
+        }
+        if (!result && parts.length) {
+          note = '선택한 부분이 포함된 문단 전체';
+          result = parts.map(p => translations[p]).join('\n');
+        }
+      } else {
+        if (!cache.has(text)) cache.set(text, engine.translate(text));
+        result = await cache.get(text);
+      }
+    } catch { if (id === request) cache.delete(text); }
+    if (id !== request) return;
+    output.textContent = result || 'Translation unavailable';
+    status.textContent = note;
+    speak.disabled = copy.disabled = !result;
+    output.scrollTop = 0;
+    if (moved) place(popup, popup.offsetLeft, popup.offsetTop);
+    else align(popup, item.rect);
+  }
+  icon.onmousedown = e => e.preventDefault();
+  icon.onclick = () => {
+    render();
+    popup.querySelector('[data-action=close]').focus({preventScroll:true});
+  };
+  language.onchange = async () => {
+    const item = current;
+    select.value = language.value;
+    await configure();
+    if (!enabled || !item || current) return;
+    current = item;
+    render();
+  };
+  function inside(el) { return popup.contains(el) || icon.contains(el) || controls.contains(el); }
+  document.addEventListener('pointerdown', e => {
+    if (enabled && !inside(e.target)) {
+      if (!popup.hidden) getSelection().removeAllRanges();
       dismiss();
     }
   }, true);
-  document.addEventListener('scroll', dismiss, true);
-  document.addEventListener('focusout', e => {
-    if (active && e.target.contains(active)) dismiss();
+  document.addEventListener('selectionchange', () => {
+    if (!enabled || !popup.hidden) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!enabled || !popup.hidden) return;
+      const item = selectionItem();
+      if (item) offer(item);
+      else if (!current?.el) dismiss();
+    }, 120);
   });
-  window.addEventListener('resize', dismiss);
-  window.visualViewport?.addEventListener('resize', dismiss);
-  window.addEventListener('blur', dismiss);
-  document.documentElement.addEventListener('pointerleave', e => {
-    if (e.pointerType === 'mouse') dismiss();
+  document.addEventListener('click', e => {
+    if (!enabled || inside(e.target)) return;
+    const item = selectionItem();
+    const el = e.target.closest('[data-translate]');
+    if (item) {
+      e.preventDefault();
+      e.stopPropagation();
+      offer(item);
+    } else if (el && (e.pointerType === 'touch' || e.pointerType === 'pen' || matchMedia('(hover:none)').matches)) {
+      e.preventDefault();
+      e.stopPropagation();
+      offer(whole(el));
+    }
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (!enabled) return;
+    if (e.key === 'Escape' && (current || !hint.hidden)) {
+      e.stopPropagation();
+      hint.hidden = true;
+      dismiss();
+      getSelection().removeAllRanges();
+      return;
+    }
+    if (inside(e.target)) return;
+    const el = e.target.closest('[data-translate]');
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'y') {
+      const item = selectionItem() || current;
+      if (!item) return;
+      e.preventDefault();
+      current = item;
+      render();
+    } else if (el && e.key === 'Enter' && !el.closest('a,button,summary')) {
+      e.preventDefault();
+      current = whole(el);
+      render();
+    }
+  }, true);
+  document.addEventListener('scroll', e => {
+    if (!popup.contains(e.target) && popup.hidden) dismiss();
+  }, true);
+  window.addEventListener('resize', () => {
+    if (!popup.hidden) place(popup, popup.offsetLeft, popup.offsetTop);
+    else dismiss();
   });
   window.prepareTranslations(document.querySelector('#home'));
 })();
