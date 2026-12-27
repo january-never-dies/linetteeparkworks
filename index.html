@@ -818,7 +818,7 @@ const header=document.querySelector('.site-header');
 const menu=document.querySelector('.menu-toggle');
 const works=document.querySelector('#works-detail').content;
 // Archive projects without deleting any of their original markup or assets.
-const hiddenProjects=new Set(['plush','ive']);
+const hiddenProjects=new Set(['plush','ive','twc']);
 const overview=works.querySelector('.reference-overview').cloneNode(true);
 for(const tile of overview.querySelectorAll('[data-project-open]')){if(hiddenProjects.has(tile.dataset.projectOpen))tile.remove();}
 // Keep World Cone last, even when earlier projects are archived.
